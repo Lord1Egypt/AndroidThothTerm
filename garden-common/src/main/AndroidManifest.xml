@@ -23,6 +23,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- "Linux audio": the terminal service plays the guest's sound while the
+         app is in the background, so it is also a mediaPlayback service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <!-- Storage screen, opt-in: shared storage, microSD cards and USB drives for the
          Linux environment (docs/STORAGE.md). Android 11+ grants file paths to native
          processes only through "All files access"; 8-10 use the storage permission. -->
@@ -71,7 +74,7 @@
 
         <service
             android:name="jackpal.androidterm.TermService"
-            android:foregroundServiceType="specialUse"
+            android:foregroundServiceType="specialUse|mediaPlayback"
             android:exported="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
