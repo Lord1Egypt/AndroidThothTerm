@@ -31,6 +31,34 @@ public class TranscriptSelectionTest {
         assertEquals(8, firstEnd);
     }
 
+    // "clear" (ED 2) erased the text but left the rows marked as wrapped, so
+    // copying lines later written there joined them with padding spaces.
+    @Test
+    public void erasedRowsStopBeingWrapped() {
+        TranscriptScreen screen = new TranscriptScreen(8, 100, 4,
+                new ColorScheme(0xffffffff, 0xff000000));
+        write(screen, 0, "wrapped-");
+        screen.setLineWrap(0);
+        screen.blockSet(0, 0, 8, 4, ' ', TextStyle.kNormalTextStyle);
+        write(screen, 0, "one");
+        int end = write(screen, 1, "two");
+
+        assertEquals("one\ntwo", screen.getSelectedText(0, 0, end - 1, 1));
+    }
+
+    // Erasing only the start of a row (EL 1) keeps it wrapped.
+    @Test
+    public void erasingTheStartOfARowKeepsItWrapped() {
+        TranscriptScreen screen = new TranscriptScreen(8, 100, 4,
+                new ColorScheme(0xffffffff, 0xff000000));
+        write(screen, 0, "wrapped-");
+        screen.setLineWrap(0);
+        screen.blockSet(0, 0, 3, 1, ' ', TextStyle.kNormalTextStyle);
+        int end = write(screen, 1, "line");
+
+        assertEquals("   pped-line", screen.getSelectedText(0, 0, end - 1, 1));
+    }
+
     @Test
     public void wideCharactersAreCopiedOnce() {
         TranscriptScreen screen = screen();

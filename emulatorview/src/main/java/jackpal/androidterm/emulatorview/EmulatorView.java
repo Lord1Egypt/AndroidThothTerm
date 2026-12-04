@@ -43,6 +43,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.CompletionInfo;
 import android.view.inputmethod.CorrectionInfo;
@@ -248,6 +249,15 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
     private Drawable mSelectionHandleEnd;
     private int mDraggedSelectionHandle = SELECTION_HANDLE_NONE;
     private int mSelectionHandleTouchSlop;
+    private int mTouchSlop;
+    // Finger position relative to the dragged handle's hotspot (its boundary
+    // on the middle of its row), so grabbing a handle does not move it.
+    private float mSelectionHandleOffsetX;
+    private float mSelectionHandleOffsetY;
+    private float mSelectionHandleDownX;
+    private float mSelectionHandleDownY;
+    private boolean mSelectionHandleMoved;
+    private final Rect mSelectionHandleBounds = new Rect();
     private OnSelectionActionListener mSelectionActionListener;
 
     /** Routes paste through the host application's established terminal paste path. */
@@ -555,6 +565,7 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
         mMouseTrackingFlingRunner.mScroller = new Scroller(context);
         mSelectionHandleTouchSlop = (int) (24 * context.getResources()
                 .getDisplayMetrics().density + 0.5f);
+        mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         mSelectionHandleStart = resolveThemeDrawable(context,
                 android.R.attr.textSelectHandleLeft);
         mSelectionHandleEnd = resolveThemeDrawable(context,
@@ -1417,12 +1428,28 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
             mDraggedSelectionHandle = selectionHandleAt(ev.getX(), ev.getY());
             if (mDraggedSelectionHandle == SELECTION_HANDLE_NONE) {
                 finishSelectingText();
+            } else {
+                float[] hotspot = selectionHandleHotspot(
+                        mDraggedSelectionHandle == SELECTION_HANDLE_START);
+                mSelectionHandleOffsetX = ev.getX() - hotspot[0];
+                mSelectionHandleOffsetY = ev.getY() - hotspot[1];
+                mSelectionHandleDownX = ev.getX();
+                mSelectionHandleDownY = ev.getY();
+                mSelectionHandleMoved = false;
             }
             break;
         case MotionEvent.ACTION_MOVE:
         case MotionEvent.ACTION_UP:
             if (mDraggedSelectionHandle != SELECTION_HANDLE_NONE) {
-                updateDraggedSelectionHandle(ev.getX(), ev.getY());
+                if (!mSelectionHandleMoved && squaredDistance(ev.getX(), ev.getY(),
+                        mSelectionHandleDownX, mSelectionHandleDownY)
+                        > (float) mTouchSlop * mTouchSlop) {
+                    mSelectionHandleMoved = true;
+                }
+                if (mSelectionHandleMoved) {
+                    updateDraggedSelectionHandle(ev.getX() - mSelectionHandleOffsetX,
+                            ev.getY() - mSelectionHandleOffsetY);
+                }
                 if (action == MotionEvent.ACTION_UP) {
                     mDraggedSelectionHandle = SELECTION_HANDLE_NONE;
                 }
@@ -1467,14 +1494,41 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
         return new int[] {logicalColumn, row};
     }
 
+    /** Hit-tests the handles where they are drawn, not only at their hotspot. */
     private int selectionHandleAt(float x, float y) {
-        float[] start = selectionHandlePosition(true);
-        float[] end = selectionHandlePosition(false);
-        float startDistance = squaredDistance(x, y, start[0], start[1]);
-        float endDistance = squaredDistance(x, y, end[0], end[1]);
+        float startDistance = selectionHandleDistance(true, x, y);
+        float endDistance = selectionHandleDistance(false, x, y);
         float limit = mSelectionHandleTouchSlop * mSelectionHandleTouchSlop;
         if (startDistance > limit && endDistance > limit) return SELECTION_HANDLE_NONE;
+        if (startDistance == endDistance) {
+            // Overlapping handles (a short selection, or one clamped to the
+            // view's edge): the nearer hotspot decides.
+            float[] start = selectionHandlePosition(true);
+            float[] end = selectionHandlePosition(false);
+            startDistance = squaredDistance(x, y, start[0], start[1]);
+            endDistance = squaredDistance(x, y, end[0], end[1]);
+        }
         return startDistance <= endDistance ? SELECTION_HANDLE_START : SELECTION_HANDLE_END;
+    }
+
+    /** Squared distance from (x, y) to a handle's drawn bounds and hotspot. */
+    private float selectionHandleDistance(boolean start, float x, float y) {
+        float[] hotspot = selectionHandlePosition(start);
+        float distance = squaredDistance(x, y, hotspot[0], hotspot[1]);
+        if (selectionHandleBounds(start, mSelectionHandleBounds)) {
+            Rect r = mSelectionHandleBounds;
+            float dx = Math.max(0, Math.max(r.left - x, x - r.right));
+            float dy = Math.max(0, Math.max(r.top - y, y - r.bottom));
+            distance = Math.min(distance, dx * dx + dy * dy);
+        }
+        return distance;
+    }
+
+    /** The point that selects the handle's current cell: its boundary, mid-row. */
+    private float[] selectionHandleHotspot(boolean start) {
+        float[] position = selectionHandlePosition(start);
+        position[1] -= mCharacterHeight / 2f;
+        return position;
     }
 
     private static float squaredDistance(float x1, float y1, float x2, float y2) {
@@ -1858,9 +1912,17 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
     }
 
     private void drawSelectionHandle(Canvas canvas, Drawable handle, boolean start) {
-        if (handle == null) return;
+        if (!selectionHandleBounds(start, mSelectionHandleBounds)) return;
+        handle.setBounds(mSelectionHandleBounds);
+        handle.draw(canvas);
+    }
+
+    /** Where a handle is drawn; false when it is not drawn. */
+    private boolean selectionHandleBounds(boolean start, Rect out) {
+        Drawable handle = start ? mSelectionHandleStart : mSelectionHandleEnd;
+        if (handle == null) return false;
         int row = start ? mSelY1 : mSelY2;
-        if (row < mTopRow || row >= mTopRow + mRows) return;
+        if (row < mTopRow || row >= mTopRow + mRows) return false;
 
         float[] position = selectionHandlePosition(start);
         int width = Math.max(1, handle.getIntrinsicWidth());
@@ -1869,8 +1931,8 @@ public class EmulatorView extends View implements GestureDetector.OnGestureListe
         int top = Math.round(position[1]);
         left = Math.max(0, Math.min(getWidth() - width, left));
         top = Math.max(0, Math.min(getHeight() - height, top));
-        handle.setBounds(left, top, left + width, top + height);
-        handle.draw(canvas);
+        out.set(left, top, left + width, top + height);
+        return true;
     }
 
     private float[] selectionHandlePosition(boolean start) {
