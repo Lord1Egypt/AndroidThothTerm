@@ -71,3 +71,13 @@ the repository or a log.
    `apksigner verify --print-certs` on a signed APK) in this file.
 4. Decide before the first `Binaries` upload whether each app gets its own
    key; F-Droid accepts only the fingerprints listed for that app.
+
+## Signing helper
+
+`tools/sign-apk.sh <trixie|rolling|security|resolute> UNSIGNED.apk SIGNED.apk`
+signs with the edition's key from `$THOTHTERM_SECURE_DIR` (default `~/secure`)
+as above (`--alignment-preserved true`, v1 off). apksigner prompts for the
+password. The script refuses a signed or wrong-package input, checks zip
+alignment without changing it, fails unless the certificate equals the app's
+`AllowedAPKSigningKeys` and every non-signature entry matches the unsigned APK,
+removes the output on any failure, and writes `SIGNED.apk.sha256`.

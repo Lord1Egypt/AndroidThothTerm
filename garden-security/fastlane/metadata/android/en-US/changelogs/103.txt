@@ -1,0 +1,1 @@
+Text selection on Android 17: grabbing a selection handle no longer moves it or ends the selection, dragging follows the finger, and copied text no longer joins lines that were wrapped before the screen was cleared.

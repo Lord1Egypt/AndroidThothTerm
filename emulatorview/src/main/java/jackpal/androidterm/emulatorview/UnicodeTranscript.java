@@ -567,6 +567,11 @@ class UnicodeTranscript {
             for (int x = 0; x < w; x++) {
                 setChar(sx + x, sy + y, val, style);
             }
+            // An erased row end no longer continues onto the next row; a
+            // stale flag made copied text join the rows (as after "clear").
+            if (sx + w == mColumns) {
+                mLineWrap[externalToInternalRow(sy + y)] = false;
+            }
         }
     }
 
