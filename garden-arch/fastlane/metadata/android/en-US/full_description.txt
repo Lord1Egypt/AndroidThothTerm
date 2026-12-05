@@ -22,6 +22,8 @@ What you get
 * Copy and paste, selection and scrollback
 * Correct display of Arabic and other right-to-left text
 * Upload files and folders from the phone into a terminal's current directory
+* Shared storage, microSD cards and USB drives in the terminal at /mnt/internal,
+  /mnt/sdcard and /mnt/usb, once you allow access on the Storage screen
 * Keep screen awake, by hand or automatically while charging
 * LAN Mode, to use the same environment from a web browser on another computer
 

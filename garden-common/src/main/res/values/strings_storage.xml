@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * Copyright (C) 2026 ThothTerm.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+-->
+
+<resources>
+    <string name="storage_title">Storage</string>
+    <string name="storage_intro">Use the phone\'s shared storage, microSD cards and USB drives from the Linux terminal. Files stay where they are: there is no copy.</string>
+    <string name="storage_access_label">Access</string>
+    <string name="storage_access_allowed">Allowed</string>
+    <string name="storage_access_denied">Not allowed</string>
+    <string name="storage_allow">Allow access</string>
+    <string name="storage_manage">Change in Android settings</string>
+    <string name="storage_refresh">Refresh</string>
+    <string name="storage_explain_allow">Android calls this permission \"All files access\". ThothTerm uses it only so programs in the terminal can open files on these volumes. You can withdraw it at any time on the same settings page; Android then closes ThothTerm, and with it every open terminal window.</string>
+    <string name="storage_explain_allow_legacy">Android asks for the storage permission. On this Android version microSD cards and USB drives are read-only for apps.</string>
+    <string name="storage_settings_missing">This device has no settings page for the storage permission.</string>
+    <string name="storage_denied_toast">Storage access was not allowed.</string>
+    <string name="storage_volumes_label">Volumes</string>
+    <string name="storage_no_volumes">No storage volume is mounted.</string>
+    <string name="storage_no_access_volumes">Allow access to see the volumes.</string>
+    <string name="storage_linux_not_ready">The Linux environment is not installed yet. The links appear in /mnt once it is.</string>
+    <string name="storage_update_failed">The links in /mnt could not be updated. See Diagnostics for details.</string>
+    <string name="storage_name_taken">%1$s: no link, because /mnt/%2$s already exists and is not ThothTerm\'s.</string>
+    <string name="storage_kind_internal">Internal shared storage</string>
+    <string name="storage_kind_sdcard">microSD card</string>
+    <string name="storage_kind_usb">USB drive</string>
+    <string name="storage_kind_external">External storage</string>
+    <string name="storage_read_only">read-only</string>
+    <string name="storage_read_write">read and write</string>
+    <string name="storage_space">%1$s free of %2$s</string>
+    <string name="storage_help_title">In the terminal</string>
+    <string name="storage_help">ls /mnt/internal\nls /mnt/sdcard\nls /mnt/usb\ncp file.txt /mnt/usb/\n\nA second card or drive is /mnt/sdcard2 or /mnt/usb2. A drive inserted later appears by itself, also in open windows; eject it in Android\'s settings before you remove it.\n\nLimits: programs cannot be run from these volumes (Android mounts them noexec); FAT and exFAT drives keep no owners, permissions or symbolic links; Android/data and Android/obb stay closed; drives Android itself cannot mount (for example NTFS on many phones) do not appear.</string>
+</resources>

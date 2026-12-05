@@ -61,6 +61,7 @@ public class GardenRuntimeTest {
         assertTrue(argv.contains("--bind=/dev"));
         assertTrue(argv.contains("--bind=/proc"));
         assertTrue(argv.contains("--bind=/sys"));
+        assertTrue("shared storage for the /mnt storage links", argv.contains("--bind=/storage"));
         assertTrue(argv.contains("--bind=/data/user/0/com.thothterm.ubuntu/files/linux/runtime/resolv.conf:/etc/resolv.conf"));
         assertTrue(argv.contains("/usr/bin/su"));
         assertTrue(argv.contains("-m"));

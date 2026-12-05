@@ -13,18 +13,19 @@ What you get
 * apt, dpkg and passwordless sudo for the user thoth
 * Several terminal windows, pinch-to-zoom, an extra keys row, copy and paste
 * Correct Arabic and other right-to-left text
-* ThothDock: the Docker command line, working on the phone, with no root
+* ThothDock: the Docker command line on the phone, with no root
 * Docker Compose, user networks with container names, restart policies
-* Containers, Images and Volumes screens: start, stop, logs, shell, delete
+* Containers, Images and Volumes screens: start, stop, logs, shell
 * Flatpak apps and snaps, run by ThothDock and listed in an Apps screen
-* A Web Panel to manage containers from a browser, over HTTPS with a pairing code
+* A Web Panel to manage containers from a browser, HTTPS with a pairing code
+* Shared storage, microSD cards and USB drives at /mnt (Storage screen)
 * LAN Mode, to use the same Debian from a web browser on another computer
 
 ThothDock
 
 ThothDock is a Docker-compatible container engine written for unrooted
-Android. The unmodified Docker command line talks to it over a private socket
-that only this app can open, so docker pull, run, exec, logs, stop, volumes,
+Android. The unmodified Docker command line talks to it over a socket that
+only this app can open, so docker pull, run, exec, logs, stop, volumes,
 -p port publishing and docker compose work from the terminal. There is no
 dockerd: containers run through the same PRoot that runs Debian. Containers
 on a user network get a private loopback address and reach each other by name.
@@ -41,8 +42,9 @@ Flatpak and snap
 
 Debian's flatpak works: ThothDock runs its sandboxes, as bubblewrap needs root.
 The snap command installs from the Snap Store and runs apps and services; it
-contacts the store only when you run snap find, info or install. Each app or service gets its own loopback address. Snap confinement
-and Flatpak sandboxing are not enforced, as with containers.
+contacts the store only when you run snap find, info or install. Each app or
+service gets its own loopback address. Confinement is not enforced, as with
+containers.
 
 Web Panel and LAN Mode
 

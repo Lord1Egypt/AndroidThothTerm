@@ -136,6 +136,12 @@ public final class UbuntuRuntime {
         argv.add("--bind=/dev");
         argv.add("--bind=/proc");
         argv.add("--bind=/sys");
+        // Android shared storage at the same path, so the /mnt/internal,
+        // /mnt/sdcard and /mnt/usb links (com.thothterm.storage) resolve. A
+        // bind is a path translation, not a copy: a volume mounted later shows
+        // up in a running window. Without the user's storage permission
+        // Android still refuses every access below it.
+        argv.add("--bind=/storage");
         // /proc/self/... is kept verbatim and resolved per tracee at each
         // access; "/proc/mounts" was resolved once at start-up, and on some
         // devices that failed ("can't sanitize binding") and dropped /etc/mtab.

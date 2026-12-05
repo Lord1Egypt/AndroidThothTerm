@@ -8,6 +8,9 @@
 # apksigner asks for the keystore password on this terminal; it is never an
 # argument, an environment variable, a file or a log line. Keystores live
 # outside every repository, in $THOTHTERM_SECURE_DIR (default ~/secure).
+# tools/sign-all-apks.sh, which asks once for several editions, instead hands
+# the password over on file descriptor 3 (a pipe) and sets
+# THOTHTERM_KS_PASS_FD=3; nothing else is accepted.
 #
 # The unsigned APK is left untouched. The signed APK keeps its zip alignment
 # (--alignment-preserved, v1 off), so it stays the reproducible F-Droid build
@@ -57,9 +60,16 @@ case "$badging" in *"name='$pkg'"*) ;; *) die "$in is not $pkg: $badging" ;; esa
 
 signed_ok=0
 trap '[ "$signed_ok" = 1 ] || rm -f "$out" "$out.idsig"' EXIT
-echo "Signing $in as $pkg with alias $alias; apksigner asks for the keystore password."
+pass_args=()
+if [ -n "${THOTHTERM_KS_PASS_FD:-}" ]; then
+    [ "$THOTHTERM_KS_PASS_FD" = 3 ] && [ -p /dev/fd/3 ] || die "THOTHTERM_KS_PASS_FD must be 3, a pipe"
+    pass_args=(--ks-pass file:/dev/fd/3)
+    echo "Signing $in as $pkg with alias $alias."
+else
+    echo "Signing $in as $pkg with alias $alias; apksigner asks for the keystore password."
+fi
 "$apksigner" sign --alignment-preserved true --v1-signing-enabled false \
-    --ks "$ks" --ks-key-alias "$alias" --out "$out" "$in"
+    --ks "$ks" --ks-key-alias "$alias" "${pass_args[@]}" --out "$out" "$in"
 rm -f "$out.idsig"
 
 "$zipalign" -c -p 4 "$out" >/dev/null || die "signed APK lost its alignment"

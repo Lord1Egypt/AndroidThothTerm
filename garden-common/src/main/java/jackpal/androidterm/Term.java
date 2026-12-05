@@ -549,6 +549,8 @@ public class Term extends AppCompatActivity
         showLanState();
         showContainersEntry();
         mUploadUi.attach();
+        // The storage permission may have changed in Android's settings meanwhile.
+        com.thothterm.storage.StorageAccess.get().refresh();
     }
 
     @Override
@@ -667,6 +669,8 @@ public class Term extends AppCompatActivity
            avoid using them in switch case statements */
         if (id == R.id.nav_lan_mode)
             startActivity(new Intent(this, LanModeActivity.class));
+        else if (id == R.id.nav_storage)
+            startActivity(new Intent(this, com.thothterm.storage.StorageActivity.class));
         else if (id == R.id.nav_window_list)
             request_choose_window.launch(new Intent(this, WindowListActivity.class));
         else if (id == R.id.nav_preferences)
