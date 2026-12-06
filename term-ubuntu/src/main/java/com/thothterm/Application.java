@@ -109,6 +109,7 @@ public class Application extends android.app.Application {
         AndroidNetworkResolver.init(this);
         RootfsManager.init(this);
         LanController.init(this);
+        com.thothterm.storage.StorageAccess.init(this);
 
         // enable Material3 dynamic colors
         DynamicColors.applyToActivitiesIfAvailable(this);

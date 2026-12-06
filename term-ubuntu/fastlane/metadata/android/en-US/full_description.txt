@@ -17,6 +17,9 @@ Features
 * Portrait and landscape, with the layout adapting to each
 * Copy and paste, text selection and scrollback
 * Tools you install under your home directory stay on PATH between sessions
+* Shared storage and microSD cards in the terminal at /mnt/internal and
+  /mnt/sdcard, once you allow access on the Storage screen (USB drives too,
+  as /mnt/usb, on phones where Android lets apps open them)
 * LAN Mode: open this Ubuntu in a web browser on another computer on the
   same Wi-Fi, each browser with a terminal of its own
 

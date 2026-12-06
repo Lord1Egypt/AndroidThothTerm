@@ -23,6 +23,18 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- Storage screen, opt-in: shared storage, microSD cards and USB drives for the
+         Linux environment (docs/STORAGE.md). Android 11+ grants file paths to native
+         processes only through "All files access"; 8-10 use the storage permission. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage"/>
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
 
     <!-- usesCleartextTraffic covers only connections this app opens; the
          rootfs download is HTTPS-only. The LAN terminal is a server socket,
@@ -33,6 +45,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:hardwareAccelerated="true"
+        android:requestLegacyExternalStorage="true"
         android:resizeableActivity="true"
         android:theme="@style/AppTheme.NoActionBar"
         android:usesCleartextTraffic="false"
@@ -78,6 +91,15 @@
             android:name=".lan.LanModeActivity"
             android:exported="false"
             android:label="@string/lan_mode"
+            android:parentActivityName="com.thothterm.TermActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.thothterm.TermActivity"/>
+        </activity>
+        <activity
+            android:name=".storage.StorageActivity"
+            android:exported="false"
+            android:label="@string/storage_title"
             android:parentActivityName="com.thothterm.TermActivity">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"

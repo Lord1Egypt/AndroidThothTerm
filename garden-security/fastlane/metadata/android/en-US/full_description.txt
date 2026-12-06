@@ -11,6 +11,10 @@ you agree on a consent screen that names the size and the source. The
 checksum is fixed in the app's source and a download that does not match is
 refused. The terminal opens as soon as the system is unpacked.
 
+On the Storage screen you can allow access to the phone's shared storage and
+microSD cards; they then appear in the terminal at /mnt/internal and
+/mnt/sdcard, and USB drives at /mnt/usb on phones that let apps open them.
+
 Optional: the BlackArch repository
 
 The app can also enable the third-party BlackArch repository, if you choose to,

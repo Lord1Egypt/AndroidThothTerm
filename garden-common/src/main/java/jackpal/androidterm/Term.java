@@ -549,6 +549,8 @@ public class Term extends AppCompatActivity
         showLanState();
         showContainersEntry();
         mUploadUi.attach();
+        // The storage permission may have changed in Android's settings meanwhile.
+        com.thothterm.storage.StorageAccess.get().refresh();
     }
 
     @Override
@@ -667,6 +669,8 @@ public class Term extends AppCompatActivity
            avoid using them in switch case statements */
         if (id == R.id.nav_lan_mode)
             startActivity(new Intent(this, LanModeActivity.class));
+        else if (id == R.id.nav_storage)
+            startActivity(new Intent(this, com.thothterm.storage.StorageActivity.class));
         else if (id == R.id.nav_window_list)
             request_choose_window.launch(new Intent(this, WindowListActivity.class));
         else if (id == R.id.nav_preferences)
@@ -675,6 +679,8 @@ public class Term extends AppCompatActivity
             openManagementScreen(com.thothterm.dock.ThothDock.TAB_CONTAINERS);
         else if (id == R.id.nav_web_panel)
             openManagementScreen(com.thothterm.dock.ThothDock.TAB_PANEL);
+        else if (id == R.id.nav_whats_new)
+            doShowWhatsNew();
         else if (id == R.id.nav_action_help)
             doShowAbout();
         else
@@ -1041,6 +1047,14 @@ public class Term extends AppCompatActivity
         if (session == null) return;
 
         session.clearScrollback();
+    }
+
+    private void doShowWhatsNew() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.whats_new_title)
+                .setMessage(R.string.whats_new)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void doShowAbout() {

@@ -81,3 +81,21 @@ password. The script refuses a signed or wrong-package input, checks zip
 alignment without changing it, fails unless the certificate equals the app's
 `AllowedAPKSigningKeys` and every non-signature entry matches the unsigned APK,
 removes the output on any failure, and writes `SIGNED.apk.sha256`.
+
+## Signing every edition at once
+
+`tools/sign-all-apks.sh [--out DIR] [trixie rolling security resolute]`
+asks once for the signing password (no echo, from the terminal) and signs each
+edition's `fdroid` release APK with `tools/sign-apk.sh`, which receives the
+password on a pipe (file descriptor 3), never as an argument, environment
+variable, file or log line. Every check of `sign-apk.sh` applies to each
+edition: its own existing keystore, the pinned certificate, preserved
+alignment, v1 off, unchanged entries. An edition whose keystore does not open
+with that password is reported as failed (sign it alone with `sign-apk.sh`)
+and the script exits nonzero. Output, by default under the git-ignored
+`build/release/signed-<UTC time>/`: per edition the signed APK named as
+F-Droid's `Binaries` URL expects and the unsigned reference copy, plus
+`SHA256SUMS` and `RELEASE-MANIFEST.md` (application, package, version name and
+code, file, size, SHA-256, certificate SHA-256, verification). Build the four
+release APKs from a clean checkout of the release commit first, without the QA
+suffix property.

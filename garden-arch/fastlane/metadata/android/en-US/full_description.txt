@@ -22,6 +22,9 @@ What you get
 * Copy and paste, selection and scrollback
 * Correct display of Arabic and other right-to-left text
 * Upload files and folders from the phone into a terminal's current directory
+* Shared storage and microSD cards in the terminal at /mnt/internal and
+  /mnt/sdcard, once you allow access on the Storage screen (USB drives too,
+  as /mnt/usb, on phones where Android lets apps open them)
 * Keep screen awake, by hand or automatically while charging
 * LAN Mode, to use the same environment from a web browser on another computer
 
