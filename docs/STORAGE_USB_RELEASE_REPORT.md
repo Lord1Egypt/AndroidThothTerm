@@ -162,9 +162,9 @@ on remount; the partial file was visible and removable.
   separate terminal app, unchanged) could not resolve `androidx.test:runner`
   offline: NOT TESTED.
 - Release APKs: 16 KB alignment verified (`zipalign -c -P 16`).
-- CI (GitHub Actions `ci`) on 2e8e3af: push run PASS (all jobs); the
-  pull-request run failed to download the Android Gradle plugin before any
-  task ran and was re-run.
+- CI (GitHub Actions `ci`): PASS on `560e65a` (push and pull-request runs).
+  On `2e8e3af` the pull-request run first failed to download the Android
+  Gradle plugin before any task ran, and passed when re-run.
 
 ## 9. Versions and candidate APKs
 
@@ -194,7 +194,9 @@ password). Expected certificates: Trixie `ca326f06…5ca6`, Rolling
 
 ## 11. Merge, tags, F-Droid
 
-- Commit `2e8e3af` on `feature/storage-usb`; PR #20 open, not merged.
+- PR #20 (`feature/storage-usb`, last commit `560e65a`) merged into
+  `master` on 2026-12-06 as `140176c` after CI passed (both `garden` runs and
+  GitGuardian).
 - Tags (`trixie-v0.5.9`, `arch-v0.1.5`, `security-v0.1.4`, `ubuntu-v0.3.5`)
   and GitHub releases: not created. F-Droid's bot builds a tag at once and
   needs the signed APK at the `Binaries` URL, so tagging waits for the owner's
