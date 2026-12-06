@@ -53,7 +53,9 @@ Implementation (`com.thothterm.storage`, identical in `garden-common` and
 `GardenRuntime.java` / `UbuntuRuntime.java`, `jackpal/androidterm/Term.java`,
 `res/menu/menu_term.xml`, new `storage/{GuestStorage,StorageLinks,StorageAccess,StorageActivity}.java`,
 `res/layout/activity_storage.xml`, `res/values/strings_storage.xml`,
-`res/drawable/ic_storage_white_24dp.xml`, tests
+`res/drawable/ic_storage_white_24dp.xml`; the What's new dialog (menu item
+above About, `ic_whats_new_white_24dp.xml`, per-edition `whats_new` text in
+each edition's `strings.xml`); tests
 `storage/{GuestStorageTest,StorageLinksTest}.java`, runtime argv tests.
 Editions: `build.gradle` (versions), fastlane changelogs and descriptions.
 Tools: new `tools/sign-all-apks.sh`; `tools/sign-apk.sh` (password on fd 3).
@@ -72,7 +74,20 @@ Docs: `docs/STORAGE.md`, `docs/RELEASE_SIGNING.md`, this report.
 ## 5. Supported and unsupported
 
 Supported: read, write, create, rename, delete, directories, Unicode and space
-names, large files, multiple volumes, hot-plug (also in open windows).
+names, large files, multiple volumes, hot-plug (also in open windows), on
+every volume Android makes visible to apps: internal storage and microSD
+cards, and USB drives on phones that make them visible.
+
+**USB drives on the test phone are not visible to apps.** Android mounted
+every USB drive tried (two NTFS drives, read-only, and one FAT32 drive,
+read-write) only at `/mnt/media_rw/<UUID>`, owned by `root:external_storage`
+with mode 770, with `mountFlags=0`, while the microSD card has
+`VISIBLE_FOR_WRITE` and lives under `/storage`. The app's process is not in
+that group, so no third-party app can open these drives as files, with or
+without "All files access"; only Android's file picker (ExternalStorageProvider)
+can. The app therefore lists such a drive on the Storage screen with that
+explanation and creates no `/mnt/usb`, and **Upload files** copies from it.
+A rootless `/mnt/usb` on this phone is not possible.
 
 Not supported (Android): executing from these volumes (`noexec`); Unix owners,
 permissions, symlinks and hard links on FAT/exFAT; `Android/data`,
@@ -106,11 +121,23 @@ into the real terminal window; results read back from the guest.
 | Upgrade 0.5.8 → 0.5.9 keeps home and grant (QA, debug key) | PASS | NOT TESTED | NOT TESTED | NOT TESTED |
 | Background 108 s, job keeps running | PASS | NOT TESTED | NOT TESTED | NOT TESTED |
 | ThothDock `docker run`; bind refused; `docker exec -i` 5 MB SHA-256 | PASS | n/a | n/a | n/a |
-| USB OTG suite, unplug during write, replug | PENDING | PENDING | PENDING | PENDING |
+| USB drive detected on insertion (volume callback, logged `unreachable=1`) | PASS | PASS (log) | PASS (log) | PASS (log) |
+| USB drive listed on the Storage screen with the "not visible to apps" explanation | PASS | NOT TESTED | NOT TESTED | PASS |
+| USB drive as `/mnt/usb` (read/write suite, unplug during write, replug) | BLOCKED: Android does not make USB drives visible to apps on this phone | BLOCKED | BLOCKED | BLOCKED |
+| Upload files from the USB drive into the home (20 MB, SHA-256 equal) | PASS | NOT TESTED | NOT TESTED | NOT TESTED |
+| Internal + microSD + USB at once (three volumes classified correctly) | PASS | PASS (log) | PASS (log) | PASS (log) |
+| Second microSD card or second USB drive | BLOCKED: no hardware | BLOCKED | BLOCKED | BLOCKED |
+| What's new screen above About, edition-specific text | PASS | PASS | PASS | PASS |
 | Clean install (fresh rootfs download and setup) | PASS (debug) | PASS | PASS | PASS |
 | Upgrade from the published, owner-signed release | BLOCKED: needs owner-signed 0.5.9 | BLOCKED | BLOCKED | BLOCKED |
 | Copy and paste | NOT TESTED (code unchanged) | NOT TESTED | NOT TESTED | NOT TESTED |
 | Keyboard input | PASS (all commands typed) | PASS | PASS | PASS |
+
+USB hardware: a 15.7 GB "Generic" flash drive (NTFS label "X16", formatted
+FAT32 on the phone with `sm partition disk:8,48 public` at the owner's
+explicit request) and the owner's NTFS "Films" drive (only mounted, never
+written). Samsung's own notification for NTFS: "this storage is read-only
+because it uses NTFS format".
 
 Details: unmounting the card made vold stop the writing `dd` (exit 130); the
 app, shell and PRoot survived; the link vanished within a second and returned
@@ -128,10 +155,9 @@ on remount; the partial file was visible and removable.
 
 ## 8. Build and test
 
-- Unit tests: 1,559 run, 0 failures (emulatorview 36, garden-common 411,
-  garden-debian 38×2, garden-arch 28×2, garden-security 39×2,
-  term-ubuntu 339×2, term 92×2). New: GuestStorageTest 10, StorageLinksTest 6,
-  per code line.
+- Unit tests: 1,519 run, 0 failures, after the USB and What's new changes
+  (1,559 counted earlier included stale result files of another run). New:
+  GuestStorageTest 10, StorageLinksTest 6, per code line.
 - Lint (`lintFdroidRelease`, four editions): 0 errors. `:term:lint` (the
   separate terminal app, unchanged) could not resolve `androidx.test:runner`
   offline: NOT TESTED.
@@ -142,15 +168,17 @@ on remount; the partial file was visible and removable.
 
 ## 9. Versions and candidate APKs
 
-| App | Package | Version | Candidate unsigned APK SHA-256 (local build) |
-|---|---|---|---|
-| ThothTerm • ThothDock | com.thothterm.debian | 0.5.9 (509) | `b019000e6b4201a8731732bd59e7c0fd57d353e093fb6a59b2f27ca73ea7b20a` |
-| ThothTerm Rolling | com.thothterm.arch | 0.1.5 (105) | `e90ff9364889026b84ed1ee9c8ef8572c2675210d053010305482c831823195d` |
-| ThothTerm Security | com.thothterm.security | 0.1.4 (104) | `6eab8b2817c572e06dba8de534c9b67c90704635cbe520482a041041e739389e` |
-| ThothTerm Resolute | com.thothterm.ubuntu | 0.3.5 (305) | `3df276920cfb8d90b5f46a60998e8e000fb433774e99f172c780b0ea33c5855a` |
+| App | Package | Version |
+|---|---|---|
+| ThothTerm • ThothDock | com.thothterm.debian | 0.5.9 (509) |
+| ThothTerm Rolling | com.thothterm.arch | 0.1.5 (105) |
+| ThothTerm Security | com.thothterm.security | 0.1.4 (104) |
+| ThothTerm Resolute | com.thothterm.ubuntu | 0.3.5 (305) |
 
-These were built from the working tree before the commit; the APKs to sign
-must be rebuilt from a clean checkout of the merged commit.
+No candidate hashes are recorded here: the APKs to sign must be built from a
+clean checkout of the merged commit (without the QA suffix property), and
+`tools/sign-all-apks.sh` records their SHA-256 in `SHA256SUMS` and
+`RELEASE-MANIFEST.md`.
 
 ## 10. Signing
 
@@ -176,6 +204,6 @@ password). Expected certificates: Trixie `ca326f06…5ca6`, Rolling
 
 ## 12. Remaining blockers
 
-1. USB OTG device round (needs a USB drive and the owner swapping the cable).
+1. `/mnt/usb` on a phone that makes USB drives visible to apps: none available.
 2. Owner signing with `tools/sign-all-apks.sh`, then tags and releases.
 3. Android 8–10 and other vendors: NOT TESTED.

@@ -16,7 +16,7 @@ Security (`com.thothterm.security`) and ThothTerm Resolute
 ```bash
 ls /mnt/internal              # the phone's shared storage (Download, DCIM, ...)
 ls /mnt/sdcard                # a microSD card
-ls /mnt/usb                   # a USB drive on a USB OTG adapter
+ls /mnt/usb                   # a USB drive, where Android allows it (below)
 
 cp example.txt /mnt/usb/
 mkdir /mnt/usb/backups
@@ -92,6 +92,24 @@ and the app works fully without it.
   partial file.
 - On Android 8 to 10, microSD cards and USB drives are read-only for apps;
   internal shared storage is writable.
+
+## USB drives
+
+Android decides per volume whether apps may open it as files. It does so for
+the internal storage and for microSD cards (`VISIBLE` in `dumpsys mount`,
+mounted under `/storage`), but many phones mount USB drives only at
+`/mnt/media_rw/<UUID>` for system apps (`mountFlags=0`), whatever the
+format. ThothTerm then cannot reach the drive with or without access, creates
+no `/mnt/usb`, and the Storage screen lists the drive with that explanation.
+Such a drive is still reachable through Android's file picker: **Upload
+files** and **Upload folder** in the menu copy from it into the Linux home.
+
+Checked on a Samsung Galaxy A16 (Android 17): a USB drive formatted FAT32 and
+two NTFS drives (which Samsung also mounts read-only) were all `mountFlags=0`;
+the Storage screen showed the explanation, and a 20 MB file uploaded from the
+drive arrived with the same SHA-256. On phones that do make USB drives visible
+they appear as `/mnt/usb`, `/mnt/usb2` and so on; no such phone was available
+for testing.
 
 ## ThothDock containers (Trixie)
 

@@ -142,7 +142,7 @@ public class StorageActivity extends AppCompatActivity implements StorageAccess.
             list.addView(line(getString(R.string.storage_no_access_volumes), false));
             return;
         }
-        if (report.volumes.isEmpty()) {
+        if (report.volumes.isEmpty() && report.unreachable.isEmpty()) {
             list.addView(line(getString(R.string.storage_no_volumes), false));
             return;
         }
@@ -154,6 +154,10 @@ public class StorageActivity extends AppCompatActivity implements StorageAccess.
                 list.addView(line(getString(R.string.storage_name_taken, title(volume),
                         volume.kind.family), false));
             }
+        }
+        for (GuestStorage.Volume volume : report.unreachable) {
+            list.addView(line(title(volume), true));
+            list.addView(line(getString(R.string.storage_unreachable), false));
         }
     }
 

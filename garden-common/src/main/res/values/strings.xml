@@ -329,6 +329,9 @@
     <string name="about_version">Version %1$s</string>
     <!-- An edition's trademark or affiliation notice, shown in About; none by default. -->
     <string name="about_notice" translatable="false"></string>
+    <string name="whats_new_title">What\'s new</string>
+    <!-- Each edition gives its own release notes. -->
+    <string name="whats_new" translatable="false"></string>
     <string name="about_site">Project site</string>
     <string name="activity_term_here_title">Term here</string>
     <!-- BEGIN SHORTCUT RELATED STRINGS -->

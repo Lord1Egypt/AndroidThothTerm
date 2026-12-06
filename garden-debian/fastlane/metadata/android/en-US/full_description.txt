@@ -18,7 +18,7 @@ What you get
 * Containers, Images and Volumes screens: start, stop, logs, shell
 * Flatpak apps and snaps, run by ThothDock and listed in an Apps screen
 * A Web Panel to manage containers from a browser, HTTPS with a pairing code
-* Shared storage, microSD cards and USB drives at /mnt (Storage screen)
+* Shared storage and microSD cards at /mnt (Storage screen)
 * LAN Mode, to use the same Debian from a web browser on another computer
 
 ThothDock

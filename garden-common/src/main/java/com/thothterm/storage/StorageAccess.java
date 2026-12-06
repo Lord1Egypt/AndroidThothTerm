@@ -75,15 +75,21 @@ public final class StorageAccess {
         /** True when the Linux environment is installed and its /mnt can be updated. */
         public final boolean linuxReady;
         public final List<GuestStorage.Volume> volumes;
+        /**
+         * Volumes Android reports mounted but outside /storage, where only
+         * system apps may open them (Samsung does this with NTFS drives).
+         */
+        public final List<GuestStorage.Volume> unreachable;
         /** Null when the links could not be updated (no rootfs, or an error). */
         public final StorageLinks.Result links;
         public final boolean failed;
 
         Report(boolean hasAccess, boolean linuxReady, List<GuestStorage.Volume> volumes,
-               StorageLinks.Result links, boolean failed) {
+               List<GuestStorage.Volume> unreachable, StorageLinks.Result links, boolean failed) {
             this.hasAccess = hasAccess;
             this.linuxReady = linuxReady;
             this.volumes = Collections.unmodifiableList(volumes);
+            this.unreachable = Collections.unmodifiableList(unreachable);
             this.links = links;
             this.failed = failed;
         }
@@ -175,35 +181,36 @@ public final class StorageAccess {
 
     private Report refreshNow() {
         boolean access = hasAccess();
-        List<GuestStorage.Volume> volumes = access ? mountedVolumes()
-                : Collections.<GuestStorage.Volume>emptyList();
+        List<GuestStorage.Volume> volumes = new ArrayList<>();
+        List<GuestStorage.Volume> unreachable = new ArrayList<>();
+        if (access) mountedVolumes(volumes, unreachable);
         RootfsManager rootfs = RootfsManager.get();
-        if (!rootfs.isReady()) return new Report(access, false, volumes, null, false);
+        if (!rootfs.isReady()) return new Report(access, false, volumes, unreachable, null, false);
         try {
             Path mnt = Paths.get(rootfs.prootRootfsPath(), "mnt");
             if (!Files.exists(mnt, LinkOption.NOFOLLOW_LINKS)) Files.createDirectory(mnt);
             StorageLinks.Result result = new StorageLinks(mnt).reconcile(volumes);
             ThothLog.i(LogCategory.STORAGE, "Storage links updated access=" + access
                     + " volumes=" + volumes.size() + " links=" + result.links.keySet()
-                    + (result.blocked.isEmpty() ? "" : " skipped=" + result.blocked));
-            return new Report(access, true, volumes, result, false);
+                    + (result.blocked.isEmpty() ? "" : " skipped=" + result.blocked)
+                    + (unreachable.isEmpty() ? "" : " unreachable=" + unreachable.size()));
+            return new Report(access, true, volumes, unreachable, result, false);
         } catch (IOException | RuntimeException e) {
             ThothLog.e(LogCategory.STORAGE, "Storage links could not be updated", e);
-            return new Report(access, true, volumes, null, true);
+            return new Report(access, true, volumes, unreachable, null, true);
         }
     }
 
-    private List<GuestStorage.Volume> mountedVolumes() {
-        List<GuestStorage.Volume> result = new ArrayList<>();
-        if (storageManager == null) return result;
+    private void mountedVolumes(List<GuestStorage.Volume> result,
+                                List<GuestStorage.Volume> unreachable) {
+        if (storageManager == null) return;
         String mountInfo = readMountInfo();
         for (StorageVolume volume : storageManager.getStorageVolumes()) {
             String state = volume.getState();
             boolean readOnly = Environment.MEDIA_MOUNTED_READ_ONLY.equals(state);
             if (!readOnly && !Environment.MEDIA_MOUNTED.equals(state)) continue;
             File dir = directoryOf(volume);
-            // Only what the /storage bind makes visible in the guest.
-            if (dir == null || !dir.getPath().startsWith(GuestStorage.HOST_ROOT)) continue;
+            if (dir == null) continue;
             String description = volume.getDescription(app);
             GuestStorage.Kind kind;
             if (volume.isPrimary()) {
@@ -216,9 +223,10 @@ public final class StorageAccess {
             } else {
                 kind = GuestStorage.Kind.EXTERNAL;
             }
-            result.add(new GuestStorage.Volume(kind, dir.getPath(), readOnly, description));
+            GuestStorage.Volume found = new GuestStorage.Volume(kind, dir.getPath(), readOnly, description);
+            // Only what the /storage bind makes visible in the guest gets a link.
+            (dir.getPath().startsWith(GuestStorage.HOST_ROOT) ? result : unreachable).add(found);
         }
-        return result;
     }
 
     private static File directoryOf(StorageVolume volume) {
