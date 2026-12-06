@@ -38,7 +38,13 @@ for the CMake libraries, and `make GIT=false` for PRoot. At 98e63f7 (0.1.1):
 
 ## Building a release APK for `Binaries`
 
-From a clean clone of the tag, with submodules, JDK 21 and NDK 23.2.8568313:
+From a clean clone of the tag, with submodules, JDK 21 and NDK 23.2.8568313.
+Every edition's release build sets `vcsInfo { include = false }`
+(`ReproducibleReleaseTest`): otherwise AGP writes the commit into
+`META-INF/version-control-info.textproto` when git is readable and
+`NO_VALID_GIT_FOUND` when it is not, as in a git worktree. Rolling 0.1.5,
+Security 0.1.4 and Resolute 0.3.5 were built in a worktree and failed
+F-Droid's comparison on exactly that file.
 
     ./gradlew --no-build-cache :garden-arch:assembleFdroidRelease
     apksigner sign --alignment-preserved true --v1-signing-enabled false \
