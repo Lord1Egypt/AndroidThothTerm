@@ -129,7 +129,7 @@ into the real terminal window; results read back from the guest.
 | Second microSD card or second USB drive | BLOCKED: no hardware | BLOCKED | BLOCKED | BLOCKED |
 | What's new screen above About, edition-specific text | PASS | PASS | PASS | PASS |
 | Clean install (fresh rootfs download and setup) | PASS (debug) | PASS | PASS | PASS |
-| Upgrade from the published, owner-signed release | BLOCKED: needs owner-signed 0.5.9 | BLOCKED | BLOCKED | BLOCKED |
+| Upgrade from the published, owner-signed release | PENDING: owner-approved, waiting until the phone is free | NOT TESTED: not installed | NOT TESTED: not installed | NOT TESTED: not installed |
 | Copy and paste | NOT TESTED (code unchanged) | NOT TESTED | NOT TESTED | NOT TESTED |
 | Keyboard input | PASS (all commands typed) | PASS | PASS | PASS |
 
@@ -197,15 +197,31 @@ password). Expected certificates: Trixie `ca326f06…5ca6`, Rolling
 - PR #20 (`feature/storage-usb`, last commit `560e65a`) merged into
   `master` on 2026-12-06 as `140176c` after CI passed (both `garden` runs and
   GitGuardian).
-- Tags (`trixie-v0.5.9`, `arch-v0.1.5`, `security-v0.1.4`, `ubuntu-v0.3.5`)
-  and GitHub releases: not created. F-Droid's bot builds a tag at once and
-  needs the signed APK at the `Binaries` URL, so tagging waits for the owner's
-  signatures.
-- F-Droid: no recipe change needed; no MR. Reproducibility of these versions
-  on the F-Droid buildserver: NOT TESTED. Not published.
+- Signed by the owner with `tools/sign-all-apks.sh` on 2026-12-06 from a
+  clean checkout of `140176c` (submodules at the recorded commits). Every
+  edition: its existing key, certificate equal to F-Droid's
+  `AllowedAPKSigningKeys`, v2+v3 (v1 off), alignment kept, all entries equal
+  to the unsigned build.
+
+| Tag | Signed APK | SHA-256 | Unsigned reference SHA-256 |
+|---|---|---|---|
+| `trixie-v0.5.9` | ThothTerm-ThothDock-v0.5.9.apk | `987cbbeb0a05ecd0626fa8e01bd3f05badf344828c7fb585abc8a84f9951e6aa` | `a7e7dfa47c1d289697d388ae0a99e6ffe4fcfef5760972963370d3201e7311f8` |
+| `arch-v0.1.5` | ThothTerm-Rolling-v0.1.5-fdroid-release.apk | `4809a92a685dace0f70a859330f68f2f08cae163c13085fad99671aae4960a58` | `4c5102013f01a6325963f9ae74f6b127dee58bc829b789b1b8b8ad87a7a4634c` |
+| `security-v0.1.4` | ThothTerm-Security-v0.1.4-fdroid-release.apk | `50849ba9061a10f888d0158a61031ce375a063bf13b56b7492e40bfadb19cf63` | `39551b498b0ed2b1962cad5b543106b6b9419765e55dfdd031b0171d2626197d` |
+| `ubuntu-v0.3.5` | ThothTerm-Resolute-v0.3.5.apk | `f95a54810c683bf58625781567bf26c9cb431b8cebdee9488615b3954a244714` | `069efa288b2ee60f40bde365920bdc08c133781e5515c6ade0e0eac6236e46e4` |
+
+- Annotated tags pushed at `140176c`, and GitHub releases published with the
+  owner's approval on 2026-12-06 (drafts with every file uploaded and checked
+  against GitHub's SHA-256 digests first, tags second, publication third).
+  Each `Binaries` URL in the fdroiddata recipes answers HTTP 200.
+- F-Droid: no recipe change needed (`AutoUpdateMode: Version`,
+  `UpdateCheckMode: Tags`). At publication f-droid.org served 0.5.7, 0.1.3,
+  0.1.2 and 0.3.3. **Not yet available on F-Droid**; reproducibility on the
+  buildserver NOT TESTED.
 
 ## 12. Remaining blockers
 
 1. `/mnt/usb` on a phone that makes USB drives visible to apps: none available.
-2. Owner signing with `tools/sign-all-apks.sh`, then tags and releases.
+2. F-Droid's own build and publication of these versions (outside this
+   repository; to be checked on f-droid.org).
 3. Android 8–10 and other vendors: NOT TESTED.
