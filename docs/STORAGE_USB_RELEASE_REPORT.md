@@ -129,7 +129,7 @@ into the real terminal window; results read back from the guest.
 | Second microSD card or second USB drive | BLOCKED: no hardware | BLOCKED | BLOCKED | BLOCKED |
 | What's new screen above About, edition-specific text | PASS | PASS | PASS | PASS |
 | Clean install (fresh rootfs download and setup) | PASS (debug) | PASS | PASS | PASS |
-| Upgrade from the published, owner-signed release | PENDING: owner-approved, waiting until the phone is free | NOT TESTED: not installed | NOT TESTED: not installed | NOT TESTED: not installed |
+| Upgrade from the published, owner-signed release | PASS: owner's 0.5.8 → signed 0.5.9 (the published file) in place; same signer, install date kept, home files and 4 Docker images kept, `docker run` works, Storage and What's new present | NOT TESTED: not installed | NOT TESTED: not installed | NOT TESTED: not installed |
 | Copy and paste | NOT TESTED (code unchanged) | NOT TESTED | NOT TESTED | NOT TESTED |
 | Keyboard input | PASS (all commands typed) | PASS | PASS | PASS |
 
